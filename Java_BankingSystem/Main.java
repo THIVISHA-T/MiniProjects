@@ -1,13 +1,88 @@
 import java.util.*;
-public class Main {
+class Account {
+    private String username;
+    private String password;
+    private double balance;
+    private ArrayList<String> transactions;
+
+    public Account(String username, String password) {
+        this.username = username;
+        this.password = password;
+        this.balance = 0;
+        this.transactions = new ArrayList<>();
+    }
+    public String getUsername() {
+        return username;
+    }
+
+    public boolean checkPassword(String pass) {
+        return password.equals(pass);
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amt) {
+        if (amt > 0) {
+            balance += amt;
+            transactions.add("Deposited: " + amt);
+            System.out.println("Deposit successful");
+        } else {
+            System.out.println("Invalid amount");
+        }
+    }
+
+    public void withdraw(double amt) {
+        if (amt > balance) {
+            System.out.println("Insufficient balance");
+        } else {
+            balance -= amt;
+            transactions.add("Withdrawn: " + amt);
+            System.out.println("Withdrawal successful");
+        }
+    }
+
+    public void showTransactions() {
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions");
+        } else {
+            for (String t : transactions) {
+                System.out.println(t);
+            }
+        }
+    }
+
+    public void showType() {
+        System.out.println("General Account");
+    }
+}
+
+class SavingsAccount extends Account {
+    public SavingsAccount(String u, String p) {
+        super(u, p);
+    }
+
+    public void showType() {
+        System.out.println("Savings Account");
+    }
+}
+
+class CurrentAccount extends Account {
+    public CurrentAccount(String u, String p) {
+        super(u, p);
+    }
+
+    public void showType() {
+        System.out.println("Current Account");
+    }
+}
+
+public class Main2 {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        ArrayList<String> usernames = new ArrayList<>();
-        ArrayList<String> passwords = new ArrayList<>();
-        ArrayList<Double> balances = new ArrayList<>();
-
-        ArrayList<ArrayList<String>> transactions = new ArrayList<>();
+        HashMap<String, Account> users = new HashMap<>();
 
         while (true) {
             System.out.println("\n1. Create Account");
@@ -18,101 +93,79 @@ public class Main {
             int choice = sc.nextInt();
 
             if (choice == 1) {
-                System.out.print("Enter username: ");
+                System.out.print("Type (savings/current): ");
+                String type = sc.next();
+
+                System.out.print("Username: ");
                 String user = sc.next();
 
-                System.out.print("Enter password: ");
+                System.out.print("Password: ");
                 String pass = sc.next();
 
-                usernames.add(user);
-                passwords.add(pass);
-                balances.add(0.0);
-
-                transactions.add(new ArrayList<>());
-
-                System.out.println("Account created successfully!");
-            }
-            else if (choice == 2) {
-                System.out.print("Enter username: ");
-                String user = sc.next();
-
-                System.out.print("Enter password: ");
-                String pass = sc.next();
-
-                int index = -1;
-
-                for (int i = 0; i < usernames.size(); i++) {
-                    if (usernames.get(i).equals(user) && passwords.get(i).equals(pass)) {
-                        index = i;
-                        break;
-                    }
-                }
-                if (index == -1) {
-                    System.out.println("Invalid login!");
+                if (users.containsKey(user)) {
+                    System.out.println("User already exists");
                 } else {
-                    System.out.println("Login successful!");
+                    if (type.equalsIgnoreCase("savings")) {
+                        users.put(user, new SavingsAccount(user, pass));
+                    } else {
+                        users.put(user, new CurrentAccount(user, pass));
+                    }
+                    System.out.println("Account created");
+                }
+            }
+
+            else if (choice == 2) {
+                System.out.print("Username: ");
+                String user = sc.next();
+
+                System.out.print("Password: ");
+                String pass = sc.next();
+
+                Account acc = users.get(user);
+
+                if (acc == null || !acc.checkPassword(pass)) {
+                    System.out.println("Invalid login");
+                } else {
+                    System.out.println("Login successful");
+                    acc.showType();
 
                     while (true) {
                         System.out.println("\n1. Deposit");
                         System.out.println("2. Withdraw");
-                        System.out.println("3. Check Balance");
-                        System.out.println("4. Transaction History");
+                        System.out.println("3. Balance");
+                        System.out.println("4. Transactions");
                         System.out.println("5. Logout");
-                        System.out.print("Enter choice: ");
 
                         int ch = sc.nextInt();
 
                         if (ch == 1) {
-                            System.out.print("Enter amount: ");
-                            double amt = sc.nextDouble();
-
-                            balances.set(index, balances.get(index) + amt);
-
-                            transactions.get(index).add("Deposited " + amt);
-
-                            System.out.println("Money deposited!");
+                            System.out.print("Amount: ");
+                            acc.deposit(sc.nextDouble());
                         }
                         else if (ch == 2) {
-                            System.out.print("Enter amount: ");
-                            double amt = sc.nextDouble();
-
-                            if (balances.get(index) < amt) {
-                                System.out.println("Not enough balance!");
-                            } else {
-                                balances.set(index, balances.get(index) - amt);
-
-                                transactions.get(index).add("Withdrawn " + amt);
-
-                                System.out.println("Money withdrawn!");
-                            }
+                            System.out.print("Amount: ");
+                            acc.withdraw(sc.nextDouble());
                         }
-
                         else if (ch == 3) {
-                            System.out.println("Balance: " + balances.get(index));
+                            System.out.println("Balance: " + acc.getBalance());
                         }
                         else if (ch == 4) {
-                            System.out.println("Transaction History:");
-
-                            if (transactions.get(index).isEmpty()) {
-                                System.out.println("No transactions yet.");
-                            } else {
-                                for (String t : transactions.get(index)) {
-                                    System.out.println(t);
-                                }
-                            }
+                            acc.showTransactions();
                         }
                         else {
-                            System.out.println("Logged out.");
+                            System.out.println("Logged out");
                             break;
                         }
                     }
                 }
             }
+
             else {
                 System.out.println("Thank you!");
                 break;
             }
         }
+
         sc.close();
     }
 }
